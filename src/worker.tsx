@@ -1,17 +1,13 @@
-import { render, route } from "rwsdk/router";
-import { defineApp } from "rwsdk/worker";
+import { handlePageError } from '@arsdehnel/rwsdk-atp/worker-error';
+import { except, render, route } from 'rwsdk/router';
+import { defineApp } from 'rwsdk/worker';
 
-import { Document } from "@/app/document";
-import { setCommonHeaders } from "@/app/headers";
-import { Home } from "@/app/pages/home";
+import { Document } from '@/document';
+import { headersMiddleware } from '@/middleware/headers';
+import loggerMiddleware from '@/middleware/logger';
+import { Home } from '@/pages/home';
+import type { AppContext } from '@/types';
 
-export type AppContext = {};
+export type { AppContext };
 
-export default defineApp([
-  setCommonHeaders(),
-  ({ ctx }) => {
-    // setup ctx here
-    ctx;
-  },
-  render(Document, [route("/", Home)]),
-]);
+export default defineApp([loggerMiddleware, headersMiddleware, render(Document, [except(handlePageError), route('/', Home)])]);
